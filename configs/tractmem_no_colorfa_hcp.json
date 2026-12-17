@@ -1,0 +1,37 @@
+{
+  "dataset": "hcp",
+  "classes": 72,
+  "slices_per_subject": 145,
+  "slice_window": 3,
+  "adapter_rank": 32,
+  "seed": 3407,
+  "image_size": 320,
+  "batch_size": 8,
+  "eval_batch_size": 4,
+  "workers": 8,
+  "warmup_epochs": 0,
+  "learning_rates": {
+    "sam": 2e-05,
+    "adapter": 0.001,
+    "new_head": 0.0003
+  },
+  "weight_decay": 0.01,
+  "dice_weight": 0.5,
+  "clip_grad_norm": 1.0,
+  "amp": "bfloat16",
+  "modal_order": [
+    "peaks",
+    "t1",
+    "colorfa",
+    "b0",
+    "peaks"
+  ],
+  "spm": true,
+  "annotation_policy_file": "hcp_annotation_policy.json",
+  "sam2_pretrained": "/home/crq/tractmem_run/checkpoints/sam2_hiera_tiny.pt",
+  "name": "tractmem_no_colorfa_hcp",
+  "experiment": "tractmem_no_colorfa_hcp",
+  "split_file": "hcp_split.json",
+  "data_root": "data_hcp",
+  "epochs": 40
+}

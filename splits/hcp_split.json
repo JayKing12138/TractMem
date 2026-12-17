@@ -1,0 +1,30 @@
+{
+  "dataset": "hcp",
+  "expected_counts": {
+    "train": 5,
+    "val": 5,
+    "test": 5
+  },
+  "provenance": "HCP internal split: the same subjects are used for training, validation and test. Capacity probe, not a held-out result.",
+  "train": [
+    "904044",
+    "907656",
+    "910241",
+    "912447",
+    "917255"
+  ],
+  "val": [
+    "904044",
+    "907656",
+    "910241",
+    "912447",
+    "917255"
+  ],
+  "test": [
+    "904044",
+    "907656",
+    "910241",
+    "912447",
+    "917255"
+  ]
+}
