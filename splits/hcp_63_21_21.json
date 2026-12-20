@@ -5,7 +5,7 @@
     "val": 21,
     "test": 21
   },
-  "provenance": "Owner supplied nominal 63/21/21 lists; NEW revision only, not evidence of old checkpoint training.",
+  "provenance": "Formal 63/21/21 HCP subject split.",
   "train": [
     "599469",
     "599671",

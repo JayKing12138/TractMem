@@ -28,10 +28,10 @@
   ],
   "spm": true,
   "annotation_policy_file": "hcp_annotation_policy.json",
-  "sam2_pretrained": "/home/crq/tractmem_run/checkpoints/sam2_hiera_tiny.pt",
+  "sam2_pretrained": "checkpoints/sam2_hiera_tiny.pt",
   "name": "tractmem_no_peaks_hcp",
   "experiment": "tractmem_no_peaks_hcp",
-  "split_file": "hcp_split.json",
+  "split_file": "hcp_63_21_21.json",
   "data_root": "data_hcp",
   "epochs": 40
 }

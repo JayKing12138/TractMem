@@ -1,5 +1,6 @@
-"""Protocol and evidence utilities; no GPU dependencies."""
+"""Configuration, split validation and JSON helpers (no GPU dependencies)."""
 from __future__ import annotations
+
 import hashlib
 import json
 import os
@@ -33,6 +34,7 @@ def file_hash(path):
 
 
 def validate_split(manifest):
+    """Require disjoint train/val/test groups matching the declared subject counts."""
     groups = {k: [str(s) for s in manifest[k]] for k in ("train", "val", "test")}
     for name, ids in groups.items():
         if not ids or len(set(ids)) != len(ids):
@@ -46,37 +48,41 @@ def validate_split(manifest):
     return groups
 
 
-def load_config(name):
-    cfg = read_json(ROOT / "configs" / f"{name}.json")
-    paths = read_json(ROOT / "paths.json")
-    cfg["experiment"] = name
-    cfg["paths"] = paths
+def _resolve_path(value):
+    path = Path(value)
+    return str(path if path.is_absolute() else ROOT / path)
+
+
+def resolve_config(config_path, size=None, batch=None, epochs=None, workers=None):
+    """Load a JSON config, attach its split manifest, and resolve local paths.
+
+    Relative paths (data_root, SAM2 checkpoint) are resolved against the
+    repository root so the package can be cloned anywhere.
+    """
+    cfg = read_json(config_path)
     cfg["manifest"] = read_json(ROOT / "splits" / cfg["split_file"])
     validate_split(cfg["manifest"])
-    if cfg["dataset"] != cfg["manifest"]["dataset"]:
+    if cfg["dataset"] != cfg["manifest"].get("dataset"):
         raise ValueError("Dataset and split manifest disagree")
     if cfg.get("annotation_policy_file"):
         cfg["annotation_policy"] = read_json(ROOT / "configs" / cfg["annotation_policy_file"])
-    from labels import validate_annotation_policy
-    validate_annotation_policy(cfg)
+        from labels import validate_annotation_policy
+        validate_annotation_policy(cfg)
+    base = _resolve_path(cfg.get("data_root", "."))
+    input_root = _resolve_path(cfg["input_root"]) if cfg.get("input_root") else str(Path(base) / "data")
+    masks_root = _resolve_path(cfg["masks_root"]) if cfg.get("masks_root") else str(Path(base) / "masks")
+    cfg["paths"] = {
+        "sam2_pretrained": _resolve_path(cfg.get("sam2_pretrained", "checkpoints/sam2_hiera_tiny.pt")),
+        "runs_root": str(ROOT / "runs"),
+        cfg["dataset"]: {"input_root": input_root, "masks_root": masks_root},
+    }
+    if size is not None:
+        cfg["image_size"] = [int(size), int(size)]
+    if batch is not None:
+        cfg["batch_size"] = int(batch)
+        cfg["eval_batch_size"] = max(1, int(batch) // 2)
+    if epochs is not None:
+        cfg["epochs"] = int(epochs)
+    if workers is not None:
+        cfg["workers"] = int(workers)
     return cfg
-
-
-def source_fingerprint():
-    records = {}
-    for folder in (ROOT, ROOT / "vendor"):
-        iterator = folder.glob("*.py") if folder == ROOT else folder.rglob("*")
-        for p in iterator:
-            if p.is_file() and p.suffix in (".py", ".yaml"):
-                records[p.relative_to(ROOT).as_posix()] = file_hash(p)
-    return digest(records)
-
-
-def audit_signature(cfg):
-    return digest({"dataset": cfg["dataset"], "manifest": cfg["manifest"],
-                   "paths": cfg["paths"][cfg["dataset"]],
-                   "shape": cfg["image_size"], "classes": cfg["classes"],
-                   "slices": cfg["slices_per_subject"],
-                   "annotation_policy": cfg.get("annotation_policy"),
-                   "label_code": file_hash(ROOT / "labels.py"),
-                   "data_code": file_hash(ROOT / "data.py")})

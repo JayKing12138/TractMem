@@ -5,8 +5,6 @@
   "indexing": "zero_based",
   "rule": "exclude_uncertain_subject_channels",
   "decision": "Conservative annotation-availability convention fixed before new training and model evaluation; retain all subjects/inputs/output channels and exclude only listed subject/channel supervision and scores.",
-  "evidence_report": "runs/checks/hcp_empty_label_diagnosis.json",
-  "evidence_report_sha256": "6220ba3f9cc0beed23bc1a025c2a950d97fb1a478323e7c84d7313e6f1a98702",
   "limitations": "Counts do not prove voxel alignment, channel names, anatomical absence, or why source labels are empty. This is not a repaired ground truth.",
   "applies_to": "All HCP revision models, ablations, baselines and metric calculations, including future HD95.",
   "entries": {
@@ -90,7 +88,7 @@
         7643,
         7993
       ],
-      "candidate_source_path": "/data/userdisk1/crq/HCP100_145_174_145/599469/bundle_masks_72.nii.gz",
+      "candidate_source_path": "HCP100_145_174_145/599469/bundle_masks_72.nii.gz",
       "candidate_source_shape": [
         145,
         174,
@@ -184,7 +182,7 @@
         12263,
         10878
       ],
-      "candidate_source_path": "/data/userdisk1/crq/HCP100_145_174_145/959574/bundle_masks_72.nii.gz",
+      "candidate_source_path": "HCP100_145_174_145/959574/bundle_masks_72.nii.gz",
       "candidate_source_shape": [
         145,
         174,

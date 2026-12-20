@@ -11,7 +11,7 @@ from semseg.models.sam2.sam2.ms_ds_adapter import default_adapter_layers, regist
 from semseg.models.sam2.sam2.sam_lora_image_encoder_seg import PeaksCNN
 
 SAM_IMAGE_SIZE = 160
-DEFAULT_SAM2_CKPT = "/data/userdisk1/crq/MemorySAM/checkpoints/sam2_hiera_tiny.pt"
+DEFAULT_SAM2_CKPT = "checkpoints/sam2_hiera_tiny.pt"
 DEFAULT_SAM2_CFG = "sam2_hiera_t.yaml"
 NUM_TRACTS = 72
 

@@ -1,0 +1,36 @@
+{
+  "dataset": "ti",
+  "classes": 13,
+  "slices_per_subject": 120,
+  "slice_window": 3,
+  "adapter_rank": 32,
+  "seed": 3407,
+  "image_size": 320,
+  "batch_size": 8,
+  "eval_batch_size": 4,
+  "workers": 4,
+  "warmup_epochs": 1,
+  "learning_rates": {
+    "sam": 2e-05,
+    "adapter": 0.001,
+    "new_head": 0.0003
+  },
+  "weight_decay": 0.01,
+  "dice_weight": 0.3,
+  "clip_grad_norm": 1.0,
+  "amp": "bfloat16",
+  "modal_order": [
+    "peaks",
+    "t1",
+    "colorfa",
+    "b0",
+    "peaks"
+  ],
+  "spm": true,
+  "sam2_pretrained": "checkpoints/sam2_hiera_tiny.pt",
+  "name": "tractmem_full_ti",
+  "experiment": "tractmem_full_ti",
+  "split_file": "ti_65_22_22.json",
+  "data_root": "data_ti",
+  "epochs": 200
+}

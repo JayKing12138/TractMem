@@ -19,7 +19,7 @@ def hwc(array):
 
 
 class SubjectIndex:
-    def __init__(self, cfg):
+    def __init__(self, cfg, require_masks=True):
         self.cfg = cfg
         self.groups = validate_split(cfg["manifest"])
         validate_annotation_policy(cfg)
@@ -27,11 +27,13 @@ class SubjectIndex:
         self.subjects = sorted(sum(self.groups.values(), []))
         self.tables = {}
         modalities = ("T1", "colorFA", "b0", "direction_1", "direction_2", "direction_3", "mask") if cfg["dataset"] == "hcp" else ("t1", "colorfa", "b0", "peaks", "mask")
+        if not require_masks:
+            modalities = tuple(m for m in modalities if m != "mask")
         pattern = re.compile(r"^(\d+|sub_\d+)_(\d+)(?:_(T1|colorFA|b0|direction_[123]))?\.npz$")
         for modal in modalities:
             folder = Path(self.roots["masks_root"]) if modal == "mask" else Path(self.roots["input_root"]) / modal
             if not folder.is_dir():
-                raise FileNotFoundError(f"Missing data directory: {folder}; edit revision/paths.json")
+                raise FileNotFoundError(f"Missing data directory: {folder}")
             table = {}
             for path in folder.glob("*.npz"):
                 match = pattern.fullmatch(path.name)
@@ -133,5 +135,36 @@ class SliceDataset:
                     tensor = (tensor - tensor.mean((-2, -1), keepdim=True)) / tensor.std((-2, -1), keepdim=True).clamp_min(1e-6)
                 stack.append(tensor)
             result.append(torch.stack(stack))
-        target = load_array(tables["mask"][(sid, number)]).transpose(2, 0, 1).copy()
-        return result, torch.from_numpy(target), sid, number
+        if "mask" in tables:
+            target = load_array(tables["mask"][(sid, number)]).transpose(2, 0, 1).copy()
+            target = torch.from_numpy(target)
+        else:
+            height, width = result[0].shape[-2:]
+            target = torch.zeros((self.index.cfg["classes"], height, width), dtype=torch.float32)
+        return result, target, sid, number
+
+
+class ResizedSlices(SliceDataset):
+    """Slice dataset resized to the network input size.
+
+    The labels on disk are 160x160; when the network runs at 320 the inputs are
+    upsampled (training targets too) and predictions are brought back to 160 for
+    scoring, so the metric stays comparable with the 160-grid results.
+    """
+
+    def __init__(self, index, split, window, size, resize_target=False):
+        super().__init__(index, split, window)
+        self.size, self.resize_target = int(size), resize_target
+
+    def __getitem__(self, i):
+        import torch.nn.functional as F
+        images, target, sid, number = super().__getitem__(i)
+        out = []
+        for x in images:  # (window, C, H, W)
+            w, c, h, wd = x.shape
+            y = F.interpolate(x.reshape(w * c, 1, h, wd), size=(self.size, self.size),
+                              mode="bilinear", align_corners=False)
+            out.append(y.reshape(w, c, self.size, self.size))
+        if self.resize_target:
+            target = F.interpolate(target[None], size=(self.size, self.size), mode="nearest")[0]
+        return out, target, sid, number
