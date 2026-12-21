@@ -80,7 +80,10 @@ ground-truth masks are optional.
 | file | dataset | train / val / test |
 |---|---|---|
 | `splits/hcp_63_21_21.json` | HCP | 63 / 21 / 21 |
-| `splits/ti_65_22_22.json` | TI | 65 / 22 / 22 |
+| `splits/ti_65_22_22.json` | TI | 65 / 22 / 22 (Tamm 22 held out as test) |
+
+For TI, all 22 Tamm-site subjects form the test split; the 65 train and 22 val
+subjects are drawn from the remaining 87 subjects (seed 3407).
 
 `common.validate_split` rejects any overlapping subject IDs or count mismatch,
 so train/val/test leakage fails immediately.
