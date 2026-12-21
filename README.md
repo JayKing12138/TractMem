@@ -107,7 +107,61 @@ The run directory `runs/<experiment>/` receives `resolved_config.json`,
 `initialization.json`, `curve.csv`, `status.json` and `best.pt`. Training only
 selects checkpoints on the val split; the test split is never used.
 
+## Released weights
+
+The final TractMem weights for both datasets are available in the public
+Google Drive folder [TractMem_checkpoint](https://drive.google.com/drive/folders/1f0HxhDjBEQBEHfU1nm17w4Tb7VAX7sSd?hl=zh-cn):
+
+| dataset | file | matching config | output channels |
+|---|---|---|---|
+| HCP | `HCP_best.pt` | `configs/tractmem_full_hcp.json` | 72 tracts |
+| TI | `TI_best.pt` | `configs/tractmem_full_ti.json` | 13 tracts |
+
+Download `HCP_best.pt` and `TI_best.pt` from the folder into
+`checkpoints/weights/` (any other local path works too). Inference still needs
+the official SAM2 Hiera-tiny initialization file at
+`checkpoints/sam2_hiera_tiny.pt` (or the path configured by
+`sam2_pretrained`), because `inference.py` builds the network through the same
+`build_model` path as training before loading the TractMem checkpoint.
+
+Run inference on the test split with the matching config:
+
+```bash
+mkdir -p checkpoints/weights predictions
+# download HCP_best.pt and TI_best.pt from the Drive folder into checkpoints/weights/
+
+# HCP: 72 tracts, uses configs/tractmem_full_hcp.json (split splits/hcp_63_21_21.json)
+python inference.py --config configs/tractmem_full_hcp.json \
+    --checkpoint checkpoints/weights/HCP_best.pt \
+    --split test --out predictions/hcp_test
+
+# TI: 13 tracts, uses configs/tractmem_full_ti.json (split splits/ti_65_22_22.json)
+python inference.py --config configs/tractmem_full_ti.json \
+    --checkpoint checkpoints/weights/TI_best.pt \
+    --split test --out predictions/ti_test
+```
+
+Evaluate the exported probability maps with the same config:
+
+```bash
+# HCP metrics
+python evaluate.py --config configs/tractmem_full_hcp.json \
+    --predictions predictions/hcp_test --split test \
+    --thresholds 0.50 --out metrics_hcp_test.json
+
+# TI metrics
+python evaluate.py --config configs/tractmem_full_ti.json \
+    --predictions predictions/ti_test --split test \
+    --thresholds 0.50 --out metrics_ti_test.json
+```
+
+`--split test` selects the test subjects from the config's `split_file`; do not
+mix `HCP_best.pt` with the TI config or vice versa. `--variant` must match the
+trained model (default `full`). `--batch` and `--workers` may be overridden.
+
 ## Inference
+
+Output layout for any checkpoint:
 
 ```bash
 python inference.py --config configs/tractmem_full_hcp.json \
@@ -116,8 +170,7 @@ python inference.py --config configs/tractmem_full_hcp.json \
 ```
 
 Output: `predictions/hcp_eval/<subject>/<slice:04d>.npz`, each containing
-`probability` (float32, shape `classes x 160 x 160`). `--variant` must match
-the trained model (default `full`). `--batch` and `--workers` may be overridden.
+`probability` (float32, shape `classes x 160 x 160`).
 
 ## Evaluate
 
@@ -152,6 +205,15 @@ formal HCP split as the full model.
 
 ## Checkpoints
 
-This repository does not redistribute SAM2 or TractMem weight files. Place
-downloaded checkpoints under `checkpoints/` and pass their paths explicitly.
-Checkpoints store `model`, `epoch`, `validation` and the resolved `config`.
+Released TractMem weights are distributed through the public Google Drive
+folder [TractMem_checkpoint](https://drive.google.com/drive/folders/1f0HxhDjBEQBEHfU1nm17w4Tb7VAX7sSd?hl=zh-cn):
+
+| file | dataset | use with |
+|---|---|---|
+| `HCP_best.pt` | HCP | `configs/tractmem_full_hcp.json` |
+| `TI_best.pt` | TI | `configs/tractmem_full_ti.json` |
+
+The repository itself does not redistribute SAM2 Hiera-tiny or TractMem weight
+files. Place downloaded checkpoints under `checkpoints/weights/` and pass them
+with `--checkpoint`. Checkpoint files are torch dictionaries containing
+`model`, `epoch`, `validation` and the resolved `config`.
