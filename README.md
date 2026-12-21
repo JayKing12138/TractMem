@@ -133,7 +133,7 @@ mkdir -p checkpoints/weights predictions
 # HCP: 72 tracts, uses configs/tractmem_full_hcp.json (split splits/hcp_63_21_21.json)
 python inference.py --config configs/tractmem_full_hcp.json \
     --checkpoint checkpoints/weights/HCP_best.pt \
-    --split test --out predictions/hcp_test
+    --split test --out predictions/hcp_eval
 
 # TI: 13 tracts, uses configs/tractmem_full_ti.json (split splits/ti_65_22_22.json)
 python inference.py --config configs/tractmem_full_ti.json \
@@ -146,8 +146,8 @@ Evaluate the exported probability maps with the same config:
 ```bash
 # HCP metrics
 python evaluate.py --config configs/tractmem_full_hcp.json \
-    --predictions predictions/hcp_test --split test \
-    --thresholds 0.50 --out metrics_hcp_test.json
+    --predictions predictions/hcp_eval --split test \
+    --thresholds 0.50 --out metrics_hcp_eval.json
 
 # TI metrics
 python evaluate.py --config configs/tractmem_full_ti.json \
